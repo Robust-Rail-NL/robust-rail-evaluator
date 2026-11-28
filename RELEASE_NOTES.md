@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### A late or early Exit is reported in one plain sentence
+
+An Exit outside the window of its outgoing train used to print a boxed banner
+that began with a newline, so the line `Invalid argument:` looked empty, and it
+did not say which way the Exit missed. The message is now one line per matching
+outgoing train: "Exit of trains 2802-2801 at 4260 does not match outgoing train 4001,
+which departs at 4200: the exit is 60 s too late." (or "too early"; a window that
+contains the departure says the outgoing train was probably matched by another
+Exit). Only the text changes, not the verdict. A result file written in
+`EVAL_AND_STORE` mode holds the same text.
+
 ### A Move back the way the unit came needs a Reverse
 
 A plan replays explicit track lists, and nothing checked the direction of travel

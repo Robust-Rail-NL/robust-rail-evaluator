@@ -167,6 +167,7 @@ set(TORS_SOURCE_FILES
 	${PROJECT_SOURCE_DIR}/rules/service_tasks/optional_service_task_rule.cpp
 	${PROJECT_SOURCE_DIR}/rules/service_tasks/understaffed_rule.cpp
 	${PROJECT_SOURCE_DIR}/rules/shunting/electric_move_rule.cpp
+	${PROJECT_SOURCE_DIR}/rules/shunting/move_direction_rule.cpp
 	${PROJECT_SOURCE_DIR}/rules/shunting/setback_once_rule.cpp
 	${PROJECT_SOURCE_DIR}/rules/shunting/setback_track_rule.cpp
 	${PROJECT_SOURCE_DIR}/rules/track_occupation/blocked_first_track_rule.cpp

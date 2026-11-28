@@ -122,6 +122,13 @@ DEFINE_BUSINESSRULE(electric_move_rule)
 DEFINE_BUSINESSRULE(setback_once_rule)
 
 /** 
+ * Rule that verifies that a move does not leave a shunting unit's current track towards the
+ * track it came from, unless the unit has reversed (or is in neutral) first: a change of
+ * direction must be an explicit Reverse action.
+ */
+DEFINE_BUSINESSRULE(move_direction_rule)
+
+/** 
  * Rule that verifies that performing a setback action on a shunting unit is 
  * allowed on the track where the shunting unit is at.
  */

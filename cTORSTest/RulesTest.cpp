@@ -844,4 +844,62 @@ namespace cTORSTest
 		REQUIRE(state.GetShuntingUnitByTrainIDs({2}) != nullptr);
 		CHECK(state.GetOccupations(&r0).size() == 2);
 	}
+
+	TEST_CASE("A Move back the way the unit came needs a Reverse (move_direction_rule)") {
+		Scenario scenario;
+		Track r0("r0", TrackPartType::Railroad, 400, "rail0", false, true, true);
+		Track r1("r1", TrackPartType::Railroad, 400, "rail1", false, true, true);
+		Track r2("r2", TrackPartType::Railroad, 400, "rail2", false, true, true);
+		Track b0("b0", TrackPartType::Bumper, 10, "bumper0", false, false, true);
+		Track b1("b1", TrackPartType::Bumper, 10, "bumper1", false, false, true);
+		r0.AssignNeighbors({&b0}, {&r1});
+		r1.AssignNeighbors({&r0}, {&r2});
+		r2.AssignNeighbors({&r1}, {&b1});
+		b0.AssignNeighbors({&r0}, {});
+		b1.AssignNeighbors({&r2}, {});
+		vector<Track*> tracks = {&r0, &r1, &r2, &b0, &b1};
+		State state(scenario, tracks);
+
+		TrainUnitType testType("TestType", 1, 100, 100, 100, 100, 100, 50, 100, "TT", false, false, false);
+		ShuntingUnit unit(1, {Train(1, &testType)});
+		// The unit stands on r1 and came from r0.
+		state.AddShuntingUnit(&unit, &r1, &r0);
+		const ShuntingUnit* su = state.GetShuntingUnitByID(1);
+
+		Config config;
+		move_direction_rule rule(&config);
+		MoveAction onwards(su, vector<const Track*>({&r1, &r2}), 100, false);
+		MoveAction back(su, vector<const Track*>({&r1, &r0}), 100, false);
+
+		SUBCASE("moving on in the direction of travel is fine") {
+			CHECK(rule.IsValid(&state, &onwards).first);
+		}
+
+		SUBCASE("a plan of version 2 or later is rejected for moving back without a Reverse") {
+			state.SetPlanSchemaVersion(REVERSE_REQUIRED_SCHEMA_VERSION);
+			auto result = rule.IsValid(&state, &back);
+			CHECK(!result.first);
+			CHECK(result.second.find("Reverse") != string::npos);
+		}
+
+		SUBCASE("an older plan only gets a warning") {
+			state.SetPlanSchemaVersion(REVERSE_REQUIRED_SCHEMA_VERSION - 1);
+			CHECK(rule.IsValid(&state, &back).first);
+		}
+
+		SUBCASE("a unit in neutral may leave either way") {
+			state.SetPlanSchemaVersion(REVERSE_REQUIRED_SCHEMA_VERSION);
+			state.SetInNeutral(su, true);
+			CHECK(rule.IsValid(&state, &back).first);
+		}
+
+		SUBCASE("after a Reverse the unit may move back, and no longer onwards") {
+			state.SetPlanSchemaVersion(REVERSE_REQUIRED_SCHEMA_VERSION);
+			SetbackAction reverse(su, {}, 100);
+			reverse.Start(&state);
+			reverse.Finish(&state);
+			CHECK(rule.IsValid(&state, &back).first);
+			CHECK(!rule.IsValid(&state, &onwards).first);
+		}
+	}
 }

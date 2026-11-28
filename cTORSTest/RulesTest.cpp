@@ -893,6 +893,16 @@ namespace cTORSTest
 			CHECK(rule.IsValid(&state, &back).first);
 		}
 
+		SUBCASE("a standing train that has not moved yet has no direction, so it may leave either way") {
+			state.SetPlanSchemaVersion(REVERSE_REQUIRED_SCHEMA_VERSION);
+			state.SetStanding(su, true);
+			CHECK(rule.IsValid(&state, &back).first);
+			CHECK(rule.IsValid(&state, &onwards).first);
+			// Once it has moved, it has a direction like any other unit.
+			state.SetStanding(su, false);
+			CHECK(!rule.IsValid(&state, &back).first);
+		}
+
 		SUBCASE("after a Reverse the unit may move back, and no longer onwards") {
 			state.SetPlanSchemaVersion(REVERSE_REQUIRED_SCHEMA_VERSION);
 			SetbackAction reverse(su, {}, 100);

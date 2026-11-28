@@ -14,6 +14,9 @@ older or unversioned plan only gets a warning on stderr and is still accepted. A
 wait that is too short for a `Reverse` needs no separate check: without a
 `Reverse` the plan is flagged whatever the wait.
 
+A standing train (`inStanding`) that has not moved yet is exempt: its `previous`
+is only the entry track from its scenario entry, not a direction of travel.
+
 On the 45 feasible fixtures, the plans that contain `Reverse` (version 2) produce
 no warning. The planner's plans declare version 1 and contain no `Reverse`, so
 they are warned about (and will be rejected once the planner declares 2).

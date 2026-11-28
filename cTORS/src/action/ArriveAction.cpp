@@ -14,6 +14,7 @@ void ArriveAction::Start(State* state) const {
 		state->AddShuntingUnit(su, parkingTrack, sideTrack);
 	if (!incoming->IsInstanding())
 		state->ReserveTracks(vector({ parkingTrack, sideTrack }));
+	state->SetStanding(su, incoming->IsInstanding());
 	state->AddTasksToTrains(incoming->GetTasks());
 	state->RemoveIncoming(incoming);
 	state->AddActiveAction(su, this);

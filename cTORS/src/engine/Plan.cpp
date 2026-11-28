@@ -80,24 +80,21 @@ string RunResult::FormatExitMismatchError(const vector<ExitCandidate> &candidate
         return "No outgoing train found matching train IDs " + Join(trainIDs, "-") + ".";
 
     vector<string> errorMessages;
+    string window = actionStart == actionEnd ? "at " + to_string(actionStart)
+                                             : "between " + to_string(actionStart) + " and " + to_string(actionEnd);
     for (const auto &candidate : candidates)
     {
-        std::ostringstream oss;
-        oss << "\n+---------------------------+\n";
-        oss << "|     🚨 ERROR OCCURRED     |\n";
-        oss << "+---------------------------+\n";
-        oss << "| Tracked Train     : " << candidate.id << "\n";
-        oss << "| Action start time : " << actionStart << "\n";
-        oss << "| Action end time   : " << actionEnd << "\n";
-        oss << "| Trains's departure: " << candidate.departureTime << "\n";
-        oss << "+---------------------------+\n";
-        oss << "| Error Suspected:  \n";
-        oss << "| Trains's departure mismatch \n";
-        oss << "| with Action start/end time\n";
-        oss << "+---------------------------+\n";
-        errorMessages.push_back(oss.str());
+        string message = "Exit of trains " + Join(trainIDs, "-") + " " + window + " does not match outgoing train " +
+                         to_string(candidate.id) + ", which departs at " + to_string(candidate.departureTime) + ": ";
+        if (actionStart > candidate.departureTime)
+            message += "the exit is " + to_string(actionStart - candidate.departureTime) + " s too late.";
+        else if (actionEnd < candidate.departureTime)
+            message += "the exit is " + to_string(candidate.departureTime - actionEnd) + " s too early.";
+        else
+            message += "the time fits, so that outgoing train was probably matched by another Exit already.";
+        errorMessages.push_back(message);
     }
-    return Join(errorMessages.begin(), errorMessages.end(), " \n\n");
+    return Join(errorMessages.begin(), errorMessages.end(), "\n");
 }
 
 // Fixed to enable multi move actions
@@ -234,7 +231,7 @@ POSAction POSAction::CreatePOSAction(const Location *location, const Scenario *s
                         LocationEngine engine(pathToLocationFile);
                         auto state = engine.StartSession(*scenario);
                         state->file.open(scenario->GetEvaluatiorStoragePath());
-                        state->file << errorMessage;
+                        state->file << errorMessage << "\n";
                         state->file << "The plan is not valid";
                         state->file.close();
                     }

@@ -304,14 +304,40 @@ namespace cTORSTest
 		// calling this; these tests exercise what this function does with the result.
 		vector<int> trainIDs = {4000};
 
-		SUBCASE("one ID-matching candidate outside the window") {
+		SUBCASE("an exit after the departure is reported as too late, by how much") {
 			vector<ExitCandidate> candidates = {
-				{4000, 1500},  // declared departure 1500, outside the action's window below
+				{4000, 1500},  // declared departure 1500, before the action's window below
 			};
 			string error = RunResult::FormatExitMismatchError(candidates, 1830, 1830, trainIDs);
 
-			CHECK(error.find("Tracked Train     : 4000") != string::npos);
-			CHECK(error.find("departure mismatch") != string::npos);
+			CHECK(error.find("outgoing train 4000, which departs at 1500") != string::npos);
+			CHECK(error.find("330 s too late") != string::npos);
+			CHECK(error.find("at 1830") != string::npos);
+		}
+
+		SUBCASE("an exit before the departure is reported as too early, with its window") {
+			vector<ExitCandidate> candidates = {{4000, 2000}};
+			string error = RunResult::FormatExitMismatchError(candidates, 1800, 1830, trainIDs);
+
+			CHECK(error.find("between 1800 and 1830") != string::npos);
+			CHECK(error.find("170 s too early") != string::npos);
+		}
+
+		SUBCASE("a window that contains the departure points at an earlier Exit") {
+			vector<ExitCandidate> candidates = {{4000, 1810}};
+			string error = RunResult::FormatExitMismatchError(candidates, 1800, 1830, trainIDs);
+
+			CHECK(error.find("too late") == string::npos);
+			CHECK(error.find("too early") == string::npos);
+			CHECK(error.find("another Exit") != string::npos);
+		}
+
+		SUBCASE("every ID-matching candidate gets a line") {
+			vector<ExitCandidate> candidates = {{4000, 1500}, {4001, 2000}};
+			string error = RunResult::FormatExitMismatchError(candidates, 1830, 1830, trainIDs);
+
+			CHECK(error.find("outgoing train 4000") != string::npos);
+			CHECK(error.find("outgoing train 4001") != string::npos);
 		}
 
 		SUBCASE("no candidates at all (nothing matched by ID)") {
@@ -319,7 +345,7 @@ namespace cTORSTest
 			string error = RunResult::FormatExitMismatchError(candidates, 1830, 1830, trainIDs);
 
 			CHECK(error.find("No outgoing train found matching train IDs 4000") != string::npos);
-			CHECK(error.find("departure mismatch") == string::npos);
+			CHECK(error.find("too late") == string::npos);
 		}
 	}
 }

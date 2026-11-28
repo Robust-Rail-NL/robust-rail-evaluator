@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### A Move back the way the unit came needs a Reverse
+
+A plan replays explicit track lists, and nothing checked the direction of travel
+between two Moves: a unit could drive into a track, wait, and drive back out by
+the same side with no `Reverse`, and pass. The new `move_direction_rule` rejects a
+Move whose first hop is the track the unit came from (unless the unit is in
+neutral, or a `Reverse` turned it around first). It follows the same gate as the
+saw-movement rule: a plan declaring `schemaVersion` 2 or later is rejected, an
+older or unversioned plan only gets a warning on stderr and is still accepted. A
+wait that is too short for a `Reverse` needs no separate check: without a
+`Reverse` the plan is flagged whatever the wait.
+
+A standing train (`inStanding`) that has not moved yet is exempt: its `previous`
+is only the entry track from its scenario entry, not a direction of travel.
+
+On the 45 feasible fixtures, the plans that contain `Reverse` (version 2) produce
+no warning. The planner's plans declare version 1 and contain no `Reverse`, so
+they are warned about (and will be rejected once the planner declares 2).
+
 ### Unit order is read from the head, for scenarios of schemaVersion 3 (robust-rail-general#50)
 
 A scenario of `schemaVersion` 3 lists the units of an arriving or departing

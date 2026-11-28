@@ -19,7 +19,8 @@ struct ShuntingUnitState {
 	bool moving,						/**< True iff the ShuntingUnit is currently moving */
 		waiting,						/**< True iff the ShuntingUnit is curently waiting */
 		inNeutral,						/**< True iff the ShuntingUnit is currently in neutral position */
-		beginMoving;					/**< True iff the ShuntingUnit has just started movign */
+		beginMoving,					/**< True iff the ShuntingUnit has just started moving */
+		standing;						/**< True iff the ShuntingUnit is a standing train that has not moved yet: its `previous` is only the entry track, not a direction of travel */
 	const Train* frontTrain;			/**< A reference to the current front Train of the ShuntingUnit */
 	//The shunting unit's direction is described by previous and frontTrain.
 
@@ -27,12 +28,12 @@ struct ShuntingUnitState {
 	ShuntingUnitState() = delete;
 	/** Copy constructor */
 	ShuntingUnitState(const ShuntingUnitState& suState) : position(suState.position), previous(suState.previous),
-		moving(suState.moving), waiting(suState.waiting), inNeutral(suState.inNeutral), beginMoving(suState.beginMoving), frontTrain(suState.frontTrain) {
+		moving(suState.moving), waiting(suState.waiting), inNeutral(suState.inNeutral), beginMoving(suState.beginMoving), standing(suState.standing), frontTrain(suState.frontTrain) {
 			for(auto action: suState.activeActions) activeActions.emplace_back(action->Clone());
 		}
 	/** Iniitialize the ShuntingUnitState based on the given parameters */
 	ShuntingUnitState(const Track* position, const Track* previous, const Train* frontTrain) 
-		: position(position), previous(previous), moving(false), waiting(false), inNeutral(false), beginMoving(false), frontTrain(frontTrain) {}
+		: position(position), previous(previous), moving(false), waiting(false), inNeutral(false), beginMoving(false), standing(false), frontTrain(frontTrain) {}
 	/** Destroy the ShuntingUnitState and its stored active actions */
 	~ShuntingUnitState() {
 		DELETE_LIST(activeActions);
@@ -221,6 +222,7 @@ public:
 	/** Set the ShuntingUnit's neutral state (to be updated) */
 	inline void SetInNeutral(const ShuntingUnit* su, bool b) { ce(shuntingUnitStates.at(su).inNeutral = b); }
 	/** Set the ShuntingUnit's begin moving state */
+	inline void SetStanding(const ShuntingUnit* su, bool b) { ce(shuntingUnitStates.at(su).standing = b); }
 	inline void SetBeginMoving(const ShuntingUnit* su, bool b) { ce(shuntingUnitStates.at(su).beginMoving = b); }
 	/** Set the ShuntingUnit's current position */
 	inline void SetPosition(const ShuntingUnit* su, const Track* track) { ce(shuntingUnitStates.at(su).position = track); }

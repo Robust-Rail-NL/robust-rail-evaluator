@@ -36,6 +36,7 @@ void MoveAction::Start(State* state) const {
 	state->ReserveTracks(GetReservedTracks());
 	state->SetInNeutral(su, false);
 	state->SetBeginMoving(su, false);
+	state->SetStanding(su, false);
 }
 
 void MoveAction::Finish(State* state) const {

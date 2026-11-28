@@ -97,6 +97,7 @@ void ActionManager::AddValidators()
 	// Shunting
 	ADD_VALIDATOR(electric_move_rule)
 	ADD_VALIDATOR(setback_once_rule)
+	ADD_VALIDATOR(move_direction_rule)
 	ADD_VALIDATOR(setback_track_rule)
 
 	// Service tasks

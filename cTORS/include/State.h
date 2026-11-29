@@ -22,13 +22,14 @@ struct ShuntingUnitState {
 		beginMoving,					/**< True iff the ShuntingUnit has just started moving */
 		standing;						/**< True iff the ShuntingUnit is a standing train that has not moved yet: its `previous` is only the entry track, not a direction of travel */
 	const Train* frontTrain;			/**< A reference to the current front Train of the ShuntingUnit */
+	int stoppedAt = 0;					/**< The time at which the ShuntingUnit last came to a stop (arrival, end of a move, or the creation of the unit by a split or combine) */
 	//The shunting unit's direction is described by previous and frontTrain.
 
 
 	ShuntingUnitState() = delete;
 	/** Copy constructor */
 	ShuntingUnitState(const ShuntingUnitState& suState) : position(suState.position), previous(suState.previous),
-		moving(suState.moving), waiting(suState.waiting), inNeutral(suState.inNeutral), beginMoving(suState.beginMoving), standing(suState.standing), frontTrain(suState.frontTrain) {
+		moving(suState.moving), waiting(suState.waiting), inNeutral(suState.inNeutral), beginMoving(suState.beginMoving), standing(suState.standing), frontTrain(suState.frontTrain), stoppedAt(suState.stoppedAt) {
 			for(auto action: suState.activeActions) activeActions.emplace_back(action->Clone());
 		}
 	/** Iniitialize the ShuntingUnitState based on the given parameters */
@@ -222,6 +223,7 @@ public:
 	/** Set the ShuntingUnit's neutral state (to be updated) */
 	inline void SetInNeutral(const ShuntingUnit* su, bool b) { ce(shuntingUnitStates.at(su).inNeutral = b); }
 	/** Set the ShuntingUnit's begin moving state */
+	inline void SetStoppedAt(const ShuntingUnit* su, int t) { ce(shuntingUnitStates.at(su).stoppedAt = t); }
 	inline void SetStanding(const ShuntingUnit* su, bool b) { ce(shuntingUnitStates.at(su).standing = b); }
 	inline void SetBeginMoving(const ShuntingUnit* su, bool b) { ce(shuntingUnitStates.at(su).beginMoving = b); }
 	/** Set the ShuntingUnit's current position */

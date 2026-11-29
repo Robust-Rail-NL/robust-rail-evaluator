@@ -112,6 +112,7 @@ const ShuntingUnit *State::AddShuntingUnitToState(const ShuntingUnit *su, const 
 	shuntingUnits.push_back(shuntingUnit);
 	auto &trains = shuntingUnit->GetTrains();
 	shuntingUnitStates.emplace(shuntingUnit, ShuntingUnitState(track, previous, trains.front() == *frontTrain ? &trains.front() : &trains.back()));
+	shuntingUnitStates.at(shuntingUnit).stoppedAt = time;
 	for (auto &train : trains)
 	{
 		trainStates[&train];

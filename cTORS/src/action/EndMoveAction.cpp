@@ -4,6 +4,7 @@
 void EndMoveAction::Start(State* state) const {
 	const ShuntingUnit* su = GetShuntingUnit();
 	state->SetMoving(su, false);
+	state->SetStoppedAt(su, state->GetTime());
 	state->AddActiveAction(su, this);
 }
 

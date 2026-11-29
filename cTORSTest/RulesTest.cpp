@@ -887,6 +887,31 @@ namespace cTORSTest
 			CHECK(rule.IsValid(&state, &back).first);
 		}
 
+		// A Reverse of this unit takes backNormTime (100) + 1 carriage * backAdditionTime (100) = 200 s.
+		SUBCASE("a wait at least as long as a Reverse takes counts as the change of cab") {
+			state.SetPlanSchemaVersion(REVERSE_REQUIRED_SCHEMA_VERSION);
+			state.SetTime(199);
+			CHECK(!rule.IsValid(&state, &back).first);
+			state.SetTime(200);
+			CHECK(rule.IsValid(&state, &back).first);
+			state.SetTime(5000);
+			CHECK(rule.IsValid(&state, &back).first);
+		}
+
+		SUBCASE("the wait is counted from the moment the unit came to a stop") {
+			state.SetPlanSchemaVersion(REVERSE_REQUIRED_SCHEMA_VERSION);
+			state.SetTime(1000);
+			// The unit stops at 1000 (the end of its move): 100 s later it is still too soon.
+			EndMoveAction endMove(su, 0);
+			endMove.Start(&state);
+			state.SetTime(1100);
+			auto result = rule.IsValid(&state, &back);
+			CHECK(!result.first);
+			CHECK(result.second.find("after waiting 100 s") != string::npos);
+			state.SetTime(1200);
+			CHECK(rule.IsValid(&state, &back).first);
+		}
+
 		SUBCASE("a unit in neutral may leave either way") {
 			state.SetPlanSchemaVersion(REVERSE_REQUIRED_SCHEMA_VERSION);
 			state.SetInNeutral(su, true);
